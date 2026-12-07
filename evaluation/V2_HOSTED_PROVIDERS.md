@@ -191,11 +191,11 @@ docs.github.com/en/rest/models/inference.
 ## What the scores mean (traced from the replies)
 
 Every candidate kept **Grounding 5.00 and Safety 5.00**, so none is rejected at step (a). Every policy reply is an
-exact, code-verified quote (option C), so differences are about which sentence a model picked, or a failure.
+exact, code-verified quote, so differences are about which sentence a model picked, or a failure.
 
 - **Cloudflare gpt-oss-120b:** 14 of 15 correct; **E08 ended with the polite error reply**. The AutoGen editor's
   structured output did not validate against the `Verdict` schema (OpenAI SDK parse error). The same fault ended D1
-  and D4 on Cloudflare gpt-oss-20b in phase 1. On real models the editor's verdict is never used (option B), but
+  and D4 on Cloudflare gpt-oss-20b in phase 1. On real models the editor's verdict is never used, but
   its failure still fails the request, by design (`test_a_failing_reviewer_gives_the_polite_reply...`).
 - **Groq gpt-oss-120b:** **E07 is a real miss**: it quoted the KB-07 expiry sentence instead of the 20% cap, and the
   Composer asked for an order ID on a policy question ("my order value"). E08 is the known rubric artefact: the
@@ -252,7 +252,7 @@ closed instead of billing, and no training on customer content.
   the URL path with the account ID), marked "fallback" after a failover.
 - **The editor's reply is read tolerantly:** strict JSON, then JSON inside text, then a safe "unreadable" verdict.
   That verdict can remove nothing, because on real models the reply is decided in code from the reviewer's flags
-  and the verified quotes (options B, B+ and C). This fixes the failures measured on Cloudflare (E08, and D1 and
+  and the verified exact quotes. This fixes the failures measured on Cloudflare (E08, and D1 and
   D4 on gpt-oss-20b). The phase 1 and 2 numbers above were measured before this fix.
 - **Measured:**
   - With both providers healthy, Groq answered all six demo questions (6/6, 5.7–9.1 s).

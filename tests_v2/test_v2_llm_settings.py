@@ -1,4 +1,4 @@
-"""v2 Stage A: provider settings. With nothing set the provider is mock; MOCK_LLM=true always wins."""
+"""v2 provider settings: With nothing set the provider is mock; MOCK_LLM=true always wins."""
 
 from __future__ import annotations
 

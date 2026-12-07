@@ -1,4 +1,4 @@
-"""v2 Stage A: the metered CrewAI and AutoGen clients against a fake OpenAI-compatible server (mocked HTTP).
+"""v2 model clients: the metered CrewAI and AutoGen clients against a fake OpenAI-compatible server (mocked HTTP).
 
 Covers: request shape, real tool calling, budget reserve-then-settle on reported usage, retries with backoff,
 typed errors (timeout, unreachable, rate limit, auth, unknown model, other status), and keys never leaking.

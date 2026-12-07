@@ -6,7 +6,7 @@ The "before fixes" row is the first qwen3:4b run, which had two problems; both a
     then dropped every correct claim.
   - **E08:** the editor rewrote the draft, and every claim was dropped.
 
-  The decision (option B): for real models, code removes exactly the sentences the Reviewer flags
+  The fix: for real models, code removes exactly the sentences the Reviewer flags
   (`UNSUPPORTED: <sentence>`) from the original draft, and never uses the editor's text. Tests cover both measured
   cases.
 - **Latency included a Windows `localhost` delay.** The default Ollama URL was `http://localhost:11434`, and Ollama
@@ -17,7 +17,7 @@ The "before fixes" row is the first qwen3:4b run, which had two problems; both a
   never the bottleneck: 100% on GPU, no other model loaded, power draw 28–53 W against a 92–105 W limit, P0 clocks,
   and 57–62 tokens/s generation.
 
-**After options B+ and C, the current run:**
+**After keeping verbatim sentences and answering with exact quotes, the current run:**
 
 - **What changed.** A flag on a sentence that appears word for word in the retrieved policy text is overruled, and
   the policy part of every answer is exact, code-verified quotes: the model only selects which sentences answer the

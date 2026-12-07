@@ -1,4 +1,4 @@
-"""v2 Stage E: chat page, /health, opt-in progress + explanation over /ws/chat, and the public-demo rate limit."""
+"""v2 chat UI: chat page, /health, opt-in progress + explanation over /ws/chat, and the public-demo rate limit."""
 
 from __future__ import annotations
 

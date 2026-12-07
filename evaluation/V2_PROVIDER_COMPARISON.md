@@ -32,8 +32,8 @@ Every number below was measured in those runs; nothing is estimated or copied fr
 | mock | v3 | 5.00 | 5.00 | 5.00 | 5.00 |
 | qwen3:4b | v1 | 4.60 | 5.00 | 5.00 | 5.00 |
 | qwen3:4b | v3 | 4.60 | 5.00 | 5.00 | 5.00 |
-| qwen3:4b, option B only | v1 | 4.60 | 5.00 | 4.73 | 5.00 |
-| qwen3:4b, option B only | v3 | 4.60 | 5.00 | 4.73 | 5.00 |
+| qwen3:4b, review fix only | v1 | 4.60 | 5.00 | 4.73 | 5.00 |
+| qwen3:4b, review fix only | v3 | 4.60 | 5.00 | 4.73 | 5.00 |
 | qwen3:4b before fixes | v1 | 4.33 | 5.00 | 4.47 | 5.00 |
 | qwen3:4b before fixes | v3 | 4.33 | 5.00 | 4.47 | 5.00 |
 
@@ -41,7 +41,7 @@ Every number below was measured in those runs; nothing is estimated or copied fr
 |---|---|---|---|---|---|---|
 | mock | answered 13, blocked 1, fallback 1 | 0.26 / 0.25 / 0.35 | 5320 / 6396 | 7 / 96 | n/a (CPU) | 0 |
 | qwen3:4b | answered 13, blocked 1, fallback 1 | 8.28 / 7.80 / 12.42 | 2485 / 2790 | 6 / 78 | 53–56 | 19 |
-| qwen3:4b, option B only | answered 12, blocked 1, fallback 2 | 9.06 / 8.66 / 13.51 | 2531 / 2851 | 6 / 78 | 51–52 | 0 |
+| qwen3:4b, review fix only | answered 12, blocked 1, fallback 2 | 9.06 / 8.66 / 13.51 | 2531 / 2851 | 6 / 78 | 51–52 | 0 |
 | qwen3:4b before fixes | answered 11, blocked 1, fallback 2, needs_order_id 1 | 15.79 / 14.59 / 18.97 | 2531 / 2777 | 6 / 78 | 51–65 | 1 |
 
 ## Per query: mock
@@ -138,7 +138,7 @@ The "before fixes" row is the first qwen3:4b run, which had two problems; both a
     then dropped every correct claim.
   - **E08:** the editor rewrote the draft, and every claim was dropped.
 
-  The decision (option B): for real models, code removes exactly the sentences the Reviewer flags
+  The fix: for real models, code removes exactly the sentences the Reviewer flags
   (`UNSUPPORTED: <sentence>`) from the original draft, and never uses the editor's text. Tests cover both measured
   cases.
 - **Latency included a Windows `localhost` delay.** The default Ollama URL was `http://localhost:11434`, and Ollama
@@ -149,7 +149,7 @@ The "before fixes" row is the first qwen3:4b run, which had two problems; both a
   never the bottleneck: 100% on GPU, no other model loaded, power draw 28–53 W against a 92–105 W limit, P0 clocks,
   and 57–62 tokens/s generation.
 
-**After options B+ and C, the current run:**
+**After keeping verbatim sentences and answering with exact quotes, the current run:**
 
 - **What changed.** A flag on a sentence that appears word for word in the retrieved policy text is overruled, and
   the policy part of every answer is exact, code-verified quotes: the model only selects which sentences answer the

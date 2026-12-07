@@ -1,4 +1,4 @@
-"""v2 Stage D: the Docker / CI configuration keeps its promises (static checks, no Docker needed)."""
+"""v2 deployment: the Docker / CI configuration keeps its promises (static checks, no Docker needed)."""
 
 from __future__ import annotations
 

@@ -14,15 +14,15 @@ keeps its own prompts). There is no up-front review reservation: each call reser
 max_tokens against the request budget and settles on the reported usage. A provider failure is re-raised as its
 typed LLMError (AutoGen itself only re-raises a RuntimeError string), so the pipeline can answer politely.
 
-v2, real provider, design decision (Stage G, option B): the Final-Editor's retyped text is NEVER used. Measured on
+v2, real provider, design decision: the review no longer uses the Final-Editor's retyped text. Measured on
 qwen3:4b, the editor returned a cut-off copy marked approved (E07) or rewrote supported sentences (E08), and the
 remove-only rule then dropped correct content. Instead, code reads the Reviewer's 'UNSUPPORTED: <sentence>' lines
 and removes exactly those sentences from the ORIGINAL draft (still remove-only). If the reviewer's output cannot be
 parsed, or a flag matches no draft sentence, every policy sentence is removed (fail-safe, as before).
-Option B+ (design decision): a flag on a sentence that appears word for word in the retrieved policy text is overruled
-(supported by definition), and a flag quoting the context itself is ignored; flags on reworded sentences still
-remove them. The editor
-still runs (the spec's two-agent team); its own verdict is kept in ReviewResult.editor_verdict for transparency.
+Verbatim sentences are kept (design decision): a flag on a sentence that appears word for word in the retrieved
+policy text is overruled (supported by definition), and a flag quoting the context itself is ignored; flags on
+reworded sentences still remove them. The editor still runs (the spec's two-agent team); its own verdict is kept in
+ReviewResult.editor_verdict for transparency.
 The mock path is unchanged.
 """
 
@@ -84,7 +84,7 @@ class ReviewResult:
     discarded_additions: list[str]  # sentences the editor wrote that were not in the draft: never rendered
     editor_verdict: Verdict | None = None  # v2 real models: the editor's own verdict, never used for the reply
     flagged: tuple[str, ...] = ()  # v2 real models: the draft sentences the reviewer flagged (removed by code)
-    overruled: tuple[str, ...] = ()  # v2 real models: flagged but word for word in the policy text (kept, B+)
+    overruled: tuple[str, ...] = ()  # v2 real models: flagged but word for word in the policy text (kept)
 
 
 def build_review_team(budget: RequestBudget | None = None,
@@ -166,7 +166,7 @@ def _norm(sentence: str) -> str:
 @dataclass(frozen=True)
 class ReviewFlags:
     removed: frozenset[str]  # draft sentences flagged and NOT found word for word in the context: removed by code
-    overruled: frozenset[str]  # draft sentences flagged but found word for word in the context (option B+): kept
+    overruled: frozenset[str]  # draft sentences flagged but found word for word in the context: kept
     readable: bool  # False: the output had neither flags nor 'ALL CLAIMS SUPPORTED', or a flag matched nothing
 
 
@@ -174,7 +174,7 @@ def review_flags(reviewer_text: str, draft: str, context: str) -> ReviewFlags:
     """Read the reviewer's 'UNSUPPORTED: <sentence>' lines against the draft and the retrieved context.
 
     A flag names the draft sentence it copies (case, spacing, quotes and the final full stop ignored) or one it
-    quotes part of (at least 20 characters). Design decision (option B+): a sentence that appears word for word in the
+    quotes part of (at least 20 characters). Design decision: a sentence that appears word for word in the
     retrieved policy text is supported by definition, so a flag on it is overruled; a flag quoting the context
     itself, not the draft, is ignored. Any other flag that matches nothing makes the output unreadable.
     """
@@ -198,7 +198,7 @@ def review_flags(reviewer_text: str, draft: str, context: str) -> ReviewFlags:
 
 
 def _code_verdict(text: str, context: str, messages: list) -> tuple[Verdict, ReviewFlags]:
-    """Options B and B+: the verdict is computed in code from the reviewer's flags and the ORIGINAL draft."""
+    """Real models: the verdict is computed in code from the reviewer's flags and the ORIGINAL draft."""
     # ThoughtEvent: a reasoning model's `reasoning_content` (AutoGen's "thought"), never the reviewer's answer
     reviewer_text = "\n".join(str(m.content) for m in messages
                               if getattr(m, "source", "") == REVIEWER_NAME and not isinstance(m, ThoughtEvent))
@@ -217,7 +217,7 @@ def _code_verdict(text: str, context: str, messages: list) -> tuple[Verdict, Rev
 
 def _review_with_real_model(text: str, context: str, budget: RequestBudget | None,
                             settings: LLMSettings) -> ReviewResult:
-    # The editor's verdict never decides the reply on a real model (options B/B+: code reads the reviewer's flags), so
+    # The editor's verdict never decides the reply on a real model (code reads the reviewer's flags), so
     # an unreadable editor reply becomes this value instead of failing the request; it can remove nothing.
     unreadable = Verdict(approved=False, final_answer="", reason=EDITOR_UNREADABLE)
     clients = (build_review_client(settings, budget), build_review_client(settings, budget, fallback=unreadable))
@@ -242,7 +242,7 @@ def _review_with_real_model(text: str, context: str, budget: RequestBudget | Non
     spent = (budget.used - before) if budget is not None else 0
     draft_sentences = set(split_sentences(text))
     added = [s for s in split_sentences(verdict.final_answer) if s not in draft_sentences]
-    code_verdict, flags = _code_verdict(text, context, messages)  # options B/B+: the editor's text is never used
+    code_verdict, flags = _code_verdict(text, context, messages)  # the editor's text is never used
     # reserved_tokens = spent: with a real model each call reserves for itself; nothing is held for the whole review
     sentences = split_sentences(text)
     return ReviewResult(text, context, code_verdict, messages, spent, spent, added, editor_verdict=verdict,

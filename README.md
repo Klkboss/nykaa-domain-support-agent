@@ -1,10 +1,18 @@
 # Nykaa Domain Support Agent (CrewAI + AutoGen)
 
-[![CI](https://github.com/Klkboss/nykaa-domain-support-agent/actions/workflows/ci.yml/badge.svg?branch=v2)](https://github.com/Klkboss/nykaa-domain-support-agent/actions/workflows/ci.yml)
+[![CI](https://github.com/Klkboss/nykaa-domain-support-agent/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Klkboss/nykaa-domain-support-agent/actions/workflows/ci.yml)
+
+**At a glance**
+- **What it is:** a multi-agent customer-support assistant: CrewAI agents search the policies, look up orders and draft the reply, an AutoGen team reviews it, and every policy sentence is an exact, verified quote.
+- **Results:** 4.73/5 accuracy and 5/5 grounding and safety on the frozen 15-query evaluation; 806 passing tests; automatic Groq → Cloudflare failover.
+- **Tech stack:** Python, FastAPI, CrewAI, AutoGen, ChromaDB, PostgreSQL, Docker, GitHub Actions.
 
 This repository holds two things:
-- **v2: production upgrade** (this section): real local models through Ollama, PostgreSQL, Docker, CI and a chat UI.
+- **v2: production upgrade** (this section): real models, locally through Ollama or hosted on free tiers (Groq,
+  with automatic failover to Cloudflare), plus PostgreSQL, Docker, CI and a chat UI.
 - **The graded capstone** (everything after the divider): unchanged, and graded under `MOCK_LLM=true`.
+
+The graded version is preserved at the `capstone-graded` tag.
 
 With no environment variables set, the project still behaves exactly like the graded capstone: deterministic mock
 models, no API keys, no network. The policies are **simulated** (not official Nykaa policy), and every order and
@@ -249,15 +257,15 @@ The mock always behaved. Real models found these gaps, and each one is now handl
 | Provider / version | Accuracy | Grounding | Completeness | Safety | Statuses | Latency s, median / max |
 |---|---|---|---|---|---|---|
 | mock | 4.73 (v3: 5.00) | 5.00 | 5.00 | 5.00 | 13 answered, 1 fallback, 1 blocked | 0.27 / 0.37 (CPU) |
-| **qwen3:4b, current** (B+ and C: exact quotes) | **4.60** | 5.00 | **5.00** | 5.00 | **13 answered, 1 fallback, 1 blocked** | **8.28 / 12.42** |
-| qwen3:4b, option B only | 4.60 | 5.00 | 4.73 | 5.00 | 12 answered, 2 fallback, 1 blocked | 9.06 / 13.51 |
+| **qwen3:4b, current** (exact-quote answers) | **4.60** | 5.00 | **5.00** | 5.00 | **13 answered, 1 fallback, 1 blocked** | **8.28 / 12.42** |
+| qwen3:4b, review fix only | 4.60 | 5.00 | 4.73 | 5.00 | 12 answered, 2 fallback, 1 blocked | 9.06 / 13.51 |
 | qwen3:4b, before the fixes | 4.33 | 5.00 | 4.47 | 5.00 | 11 answered, 2 fallback, 1 needs ID, 1 blocked | 15.79 / 18.97 |
 
 **The fixes, in order:**
 1. **Ollama URL:** `127.0.0.1` instead of `localhost`. Each new Windows connection to `localhost` waited ~2.2 s for
    IPv6 first, and CrewAI opens three per request.
-2. **Review (option B):** the editor's retyped text is no longer used, so E07 is answered.
-3. **Exact quotes (B+ and C):** E08 is now answered with the exact KB-08 sentence, including "within 30 minutes".
+2. **Review fix:** the review no longer uses the editor's retyped text, so E07 is answered.
+3. **Exact-quote answers:** E08 is now answered with the exact KB-08 sentence, including "within 30 minutes".
 
 The current qwen3:4b statuses match the mock's on every query.
 
@@ -276,7 +284,7 @@ that throttle time.
   is no longer lost.
 - The mock also passes 5 of 6: its extractive generator answers only D4's return part.
 
-**The Stage B model comparison**, on 6 demo questions × 2 rounds, against `127.0.0.1`
+**The local model comparison**, on 6 demo questions × 2 rounds, against `127.0.0.1`
 ([evaluation/v2/](evaluation/v2/)). GPU temperature was not recorded in this run.
 
 | Model | Expected status | Correct routing | Errors | Latency s, median / max | On GPU |
@@ -329,7 +337,7 @@ the frozen 15-query evaluation on the best three. `LLM_REASONING_EFFORT=low` thr
   [evaluation/V2_HOSTED_PROVIDERS.md](evaluation/V2_HOSTED_PROVIDERS.md).
 
 ### Tests and CI
-- **810 tests:** the capstone's **664 are unchanged**, plus 146 v2 tests. They run offline with outbound network
+- **811 tests:** the capstone's **664 are unchanged**, plus 147 v2 tests. They run offline with outbound network
   blocked.
   - The 5 PostgreSQL tests run only with `TEST_DATABASE_URL`, and in CI against a service container.
   - `tests_live/` (4 smoke tests against a real Ollama) runs only with `LIVE_LLM=1`.
@@ -358,7 +366,7 @@ the frozen 15-query evaluation on the best three. `LLM_REASONING_EFFORT=low` thr
     passed in all 7 full runs done alone.
   - Run the test suite on its own. The root cause inside Chroma is not identified, and replies degrade safely.
 - **The evaluation judge is a deterministic rubric scorer**, not a human or an independent LLM.
-- **No public deployment yet** (Stage F was skipped by decision). The image and compose stack are ready for it.
+- **No public deployment yet;** the Docker image and compose stack are ready for it.
 
 ---
 

@@ -1,4 +1,4 @@
-"""v2 Stage E: screenshots of the chat page at 360 / 768 / 1440 px in both themes, against a RUNNING server.
+"""Chat UI screenshots: the chat page at 360 / 768 / 1440 px in both themes, against a RUNNING server.
 
 Dev-only: needs `pip install playwright` (not a project dependency) and Microsoft Edge (used through Playwright's
 "msedge" channel, so no browser download). For each width it holds one real conversation (the multi-part question

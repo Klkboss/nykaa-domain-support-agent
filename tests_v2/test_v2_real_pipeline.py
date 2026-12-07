@@ -1,4 +1,5 @@
-"""v2 Stage B: the whole pipeline on a real (OpenAI-compatible) provider, played by a fake server over mocked HTTP.
+"""v2 real-model pipeline: the whole pipeline on a real (OpenAI-compatible) provider, played by a fake server over
+mocked HTTP.
 
 Proves: real tool routing, grounded generation with verified quotes, the Composer's one retry, the AutoGen review,
 budget charging on reported usage, and that EVERY provider failure ends in the polite reply (never a crash or an
@@ -94,7 +95,7 @@ def test_the_composer_is_retried_once_with_the_validation_errors(assistant):
     assert "valid SupportDraft" in json.dumps(composer_calls[1]["messages"])  # the retry carries the errors
 
 
-# --- guards found by the live Ollama runs (Stage B) -------------------------------------------------------------
+# --- guards found by the live Ollama runs -----------------------------------------------------------------------
 
 def test_an_invented_order_id_is_never_looked_up(assistant):
     invented = completion(None, tool_calls=[{"id": "c", "type": "function", "function": {
@@ -141,7 +142,7 @@ def test_a_contradictory_needs_order_id_is_repaired_and_counted(assistant):
     assert a.last_crew_run.draft_repairs[0] == "needs_order_id" and fake.roles.count("composer") == 1
 
 
-# --- deterministic intent rules on the real Composer's draft (Stage B follow-up) -------------------------------
+# --- deterministic intent rules on the real Composer's draft -------------------------------------------------
 
 KB01 = "Footwear can be returned within 30 days of delivery if it is unworn and sent back in its original shoebox."
 KB03 = ("An order counts as a delayed shipment when it has not been delivered by the promised date shown at "
@@ -283,7 +284,7 @@ def test_a_failing_reviewer_gives_the_polite_reply_not_an_unreviewed_answer(assi
     assert r.guardrails.rejected_claims == [f"review: {kind}"]
 
 
-# --- option B: code removes exactly the sentences the reviewer flags; the editor's retyped text is never used ------
+# --- review fix: code removes exactly the sentences the reviewer flags; the editor's retyped text is never used ------
 
 def two_shoe_sentences(collections) -> list[str]:
     from app.guardrails.groundedness import evidence_by_doc
@@ -327,7 +328,7 @@ ORD_1029 = "My order ORD-1029 arrived late. Can I still return the shoes, and is
 
 def test_ord_1029_multi_part_keeps_verbatim_sentences_despite_reviewer_flags(assistant, collections):
     """Measured on qwen3:4b: the reviewer flagged both draft sentences (word for word in the policy text) and four
-    fragments of the context itself. Option B+ keeps both sentences; the order facts come from the tool."""
+    fragments of the context itself. Verbatim sentences are kept, so both stay; the order facts come from the tool."""
     from app.guardrails.groundedness import evidence_by_doc
 
     chunks = [c for c in search(collections[RECOMMENDED_STRATEGY], ORD_1029) if c.similarity >= 0.33]
@@ -358,7 +359,7 @@ def test_a_flag_on_a_reworded_sentence_still_removes_it():
 
 def test_e08_is_answered_with_the_exact_kb08_sentence_never_the_models_rewording(assistant, collections):
     """Measured on qwen3:4b (E08): the model reworded KB-08 and dropped "within 30 minutes"; the reviewer rightly
-    flagged the rewording and the reply became a refusal. Option C: only exact verified quotes are used."""
+    flagged the rewording and the reply became a refusal. Exact-quote answers: only verified quotes are used."""
     from app.rag.documents import load_knowledge_base
 
     q = "My UPI payment failed twice. How many times can I retry?"
@@ -462,7 +463,7 @@ def test_the_answer_is_always_the_verified_quotes_never_the_models_wording(colle
         fake = CrewFake(generator=completion(json.dumps({"quotes": [f"  {quote} "], "answer": answer})))
         gen = LLMGroundedGenerator(load_llm_settings(), http_client=fake.sync_client())
         results[answer] = (gen.generate(SHOES, chunks), gen.outcomes)
-    # Option C: the model's own wording is never used, even when supported; the verified exact quote always is.
+    # Exact-quote answers: the model's own wording is never used, even when supported; the verified quote always is.
     assert results[quote] == results[invented] == (quote, ["quotes"])
 
 

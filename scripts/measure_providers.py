@@ -1,4 +1,4 @@
-"""v2 Stage B measurement: the full pipeline (SupportAssistant.ask) on local Ollama models.
+"""v2 local model comparison: the full pipeline (SupportAssistant.ask) on local Ollama models.
 
 Per request it records: status, latency, model calls by role, provider-reported tokens (the request budget's
 settled spend), tool routing (did each agent call the right tool with the right id), JSON reliability (grounded

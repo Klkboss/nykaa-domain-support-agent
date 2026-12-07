@@ -1,4 +1,5 @@
-"""v2 Stage G: the frozen 15-query evaluation (evaluation/test_queries.json) on the mock and on a real provider.
+"""v2 provider comparison: the frozen 15-query evaluation (evaluation/test_queries.json) on the mock and on a real
+provider.
 
 Same queries, same pipeline entry point (SupportAssistant.ask), same deterministic rubric judge (rubric v1, the
 original, and v3, the revised one) as scripts/run_evaluation.py, so the two providers are scored with one
@@ -382,7 +383,7 @@ def report() -> None:
     mock, real = runs["mock"], runs["ollama"]
     summary = [("mock", mock), ("qwen3:4b", real)]
     # Earlier qwen3:4b runs, kept to show the effect of each fix (see the notes below).
-    for label, file in (("qwen3:4b, option B only", "provider_comparison_ollama_option_b.json"),
+    for label, file in (("qwen3:4b, review fix only", "provider_comparison_ollama_option_b.json"),
                         ("qwen3:4b before fixes", "provider_comparison_ollama_before_fixes.json")):
         if (OUT_DIR / file).exists():
             summary.append((label, json.loads((OUT_DIR / file).read_text(encoding="utf-8"))))

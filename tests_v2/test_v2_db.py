@@ -1,4 +1,4 @@
-"""v2 Stage C: persistence on a real SQL database. These run on SQLite (no server needed); the same code paths run
+"""v2 database: persistence on a real SQL database. These run on SQLite (no server needed); the same code paths run
 against PostgreSQL in test_v2_postgres.py when a test database is configured.
 """
 

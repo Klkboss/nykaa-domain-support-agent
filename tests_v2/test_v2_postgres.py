@@ -1,4 +1,4 @@
-"""v2 Stage C: integration tests against a REAL PostgreSQL server. Skipped unless TEST_DATABASE_URL is set and
+"""v2 database: integration tests against a REAL PostgreSQL server. Skipped unless TEST_DATABASE_URL is set and
 reachable. They DROP and recreate the schema, so they use TEST_DATABASE_URL, never DATABASE_URL.
 
 Local run (Docker):
